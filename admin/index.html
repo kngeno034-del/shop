@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Handset Admin</title>
+<meta name="claude:search" content="Admin dashboard for a phone shop to manage phone inventory, stock levels, prices, and customer orders with status updates.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1B2430; --ink-2:#4A5563; --paper:#F5F6F4; --card:#FFFFFF;
+  --line:#D9DDE2; --teal:#0F5C5A; --teal-soft:#DDEDEB; --amber:#9A6200; --amber-soft:#FBEFD6; --red:#A12B2B;
+  box-sizing:border-box;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--paper);font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+[hidden]{display:none !important}
+
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--paper)}
+.login-card{width:min(360px,100%);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:28px;display:grid;gap:14px}
+.login-card .brand{padding:0 0 6px}
+.login-card label{display:grid;gap:4px;font-size:12px;color:var(--ink-2)}
+.login-card input{padding:9px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px;color:var(--ink);background:#fff}
+.login-btn{padding:10px;border:0;border-radius:6px;background:var(--teal);color:#fff;font-weight:500;cursor:pointer}
+.login-err{margin:0;min-height:1.2em;color:var(--red);font-size:13px}
+.logout{margin-top:auto;background:none;border:1px solid var(--line);border-radius:6px;padding:8px 10px;color:var(--ink-2);cursor:pointer}
+
+.app{display:grid;grid-template-columns:200px 1fr;min-height:100%}
+.rail{border-right:1px solid var(--line);background:var(--card);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{font-weight:600;font-size:16px;padding:0 10px 18px;letter-spacing:-.01em}
+.brand span{color:var(--teal)}
+.nav button{width:100%;text-align:left;background:none;border:0;padding:8px 10px;border-radius:6px;color:var(--ink-2)}
+.nav button:hover{background:var(--paper)}
+.nav button[aria-current="page"]{background:var(--teal-soft);color:var(--teal);font-weight:600}
+
+main{padding:28px 32px 60px;min-width:0}
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-.01em}
+.stats{display:flex;gap:28px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:20px}
+.stat b{display:block;font-size:20px;font-weight:600}
+.stat small{color:var(--ink-2)}
+.stat.warn b{color:var(--amber)}
+
+.toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.toolbar input,.toolbar select{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.toolbar input{flex:1;min-width:200px}
+.btn{padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--card)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:500}
+.btn.ghost{border-color:transparent;background:none;color:var(--teal);padding:4px 8px}
+.btn.danger{border-color:transparent;background:none;color:var(--red);padding:4px 8px}
+
+.table-wrap{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;color:var(--ink-2);font-size:12px;background:var(--paper)}
+td.num,th.num{text-align:right}
+tr:last-child td{border-bottom:0}
+td .sub{color:var(--ink-2);font-size:12px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:var(--paper);border:1px solid var(--line)}
+.pill.ok{background:var(--teal-soft);border-color:transparent;color:var(--teal)}
+.pill.low{background:var(--amber-soft);border-color:transparent;color:var(--amber)}
+.pill.out{background:#F3DDDD;border-color:transparent;color:var(--red)}
+select.status{padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.imgfield{display:flex;gap:12px;align-items:center}
+.imgpreview{width:88px;height:88px;border:1px dashed var(--line);border-radius:8px;display:grid;place-items:center;color:var(--ink-2);font-size:12px;text-align:center;overflow:hidden;flex:none;background:var(--paper)}
+.imgpreview img{width:100%;height:100%;object-fit:cover}
+.imgbtns{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.imgbtns .btn{display:inline-block;color:var(--ink);cursor:pointer}
+.item{display:flex;align-items:center;gap:12px}
+.item img,.thumb{width:40px;height:40px;border-radius:6px;object-fit:cover;flex:none;background:var(--paper);border:1px solid var(--line)}
+.empty{padding:40px;text-align:center;color:var(--ink-2)}
+
+dialog{border:1px solid var(--line);border-radius:10px;padding:0;width:min(440px,calc(100vw - 32px));color:var(--ink)}
+dialog::backdrop{background:rgba(27,36,48,.35)}
+dialog form{padding:22px;display:grid;gap:12px}
+dialog h2{margin:0;font-size:17px;font-weight:600}
+dialog label{display:grid;gap:4px;font-size:12px;color:var(--ink-2)}
+dialog input,dialog select{padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px;color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+
+@media (max-width:720px){
+  .app{grid-template-columns:1fr}
+  .rail{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px}
+  .brand{padding:0 10px 0 4px;white-space:nowrap}
+  .nav{display:flex;gap:4px}
+  .nav button{white-space:nowrap}
+  main{padding:20px 16px 60px}
+}
+</style>
+</head>
+<body>
+
+<section id="login" class="login">
+  <form id="loginForm" class="login-card" autocomplete="on">
+    <div class="brand">Handset<span>.</span> Admin</div>
+    <label>Username<input name="username" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="login-err" id="loginErr" aria-live="polite"></p>
+    <button class="login-btn" type="submit">Log in</button>
+  </form>
+</section>
+
+<div class="app" id="appShell" hidden>
+  <aside class="rail">
+    <div class="brand">Handset<span>.</span> Admin</div>
+    <nav class="nav" id="nav">
+      <button data-view="inventory" aria-current="page">Inventory</button>
+      <button data-view="orders">Orders</button>
+    </nav>
+    <button class="logout" id="logoutBtn">Log out</button>
+  </aside>
+
+  <main>
+    <header class="top">
+      <h1 id="title">Inventory</h1>
+      <button class="btn primary" id="primaryAction">Add phone</button>
+    </header>
+
+    <section id="stats" class="stats"></section>
+
+    <section id="view"></section>
+  </main>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="phoneForm">
+    <h2 id="dlgTitle">Add phone</h2>
+    <label>Model<input name="model" required placeholder="e.g. Galaxy A55"></label>
+    <div class="imgfield">
+      <div class="imgpreview" id="imgPreview">No photo yet</div>
+      <div class="imgbtns">
+        <label class="btn">Choose photo<input type="file" id="imgInput" accept="image/*" hidden></label>
+        <button type="button" class="btn ghost" id="imgRemove">Remove photo</button>
+      </div>
+    </div>
+    <div class="row2">
+      <label>Brand
+        <select name="brand"><option>Apple</option><option>Samsung</option><option>Google</option><option>Xiaomi</option><option>Other</option></select>
+      </label>
+      <label>Storage
+        <select name="storage"><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>512 GB</option></select>
+      </label>
+    </div>
+    <div class="row2">
+      <label>Condition
+        <select name="condition"><option>New</option><option>Refurbished</option><option>Used</option></select>
+      </label>
+      <label>Price (KSh)<input name="price" type="number" min="0" required></label>
+    </div>
+    <label>Units in stock<input name="stock" type="number" min="0" required></label>
+    <div class="actions">
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn primary" value="save" id="saveBtn">Save phone</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ===== LOGIN SETTINGS: change these to your own username and password =====
+const ADMIN_USERNAME = "admin";
+const ADMIN_PASSWORD = "change-me-now";
+// =========================================================================
+
+const fmt = n => "KSh " + Number(n).toLocaleString("en-KE");
+let nextId = 100;
+const state = {
+  view: "inventory",
+  query: "",
+  brand: "All",
+  editingId: null,
+  phones: [
+    {id:1, model:"iPhone 15", brand:"Apple", storage:"128 GB", condition:"New", price:139000, stock:4},
+    {id:2, model:"Galaxy S24", brand:"Samsung", storage:"256 GB", condition:"New", price:124500, stock:1},
+    {id:3, model:"Pixel 8a", brand:"Google", storage:"128 GB", condition:"Refurbished", price:58900, stock:0},
+    {id:4, model:"Redmi Note 13", brand:"Xiaomi", storage:"128 GB", condition:"New", price:22800, stock:9},
+    {id:5, model:"iPhone 12", brand:"Apple", storage:"64 GB", condition:"Used", price:42000, stock:2},
+  ],
+  orders: [
+    {id:"ORD-2041", customer:"Wanjiru Kamau", phone:"+254 712 000 111", items:"iPhone 15 ×1", total:139000, status:"Pending"},
+    {id:"ORD-2042", customer:"Brian Otieno", phone:"+254 733 000 222", items:"Redmi Note 13 ×2", total:45600, status:"Paid"},
+    {id:"ORD-2043", customer:"Amina Hassan", phone:"+254 720 000 333", items:"iPhone 12 ×1", total:42000, status:"Delivered"},
+  ]
+};
+const STATUSES = ["Pending","Paid","Delivered","Cancelled"];
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+function stockPill(n){
+  if (n === 0) return '<span class="pill out">Out of stock</span>';
+  if (n <= 2) return '<span class="pill low">Low · '+n+'</span>';
+  return '<span class="pill ok">'+n+' in stock</span>';
+}
+
+function renderStats(){
+  const phones = state.phones, orders = state.orders;
+  const value = phones.reduce((s,p)=>s+p.price*p.stock,0);
+  const out = phones.filter(p=>p.stock===0).length;
+  const open = orders.filter(o=>o.status==="Pending"||o.status==="Paid").length;
+  document.getElementById("stats").innerHTML = `
+    <div class="stat"><b>${phones.length}</b><small>Models listed</small></div>
+    <div class="stat ${out?'warn':''}"><b>${out}</b><small>Out of stock</small></div>
+    <div class="stat"><b>${fmt(value)}</b><small>Stock value</small></div>
+    <div class="stat"><b>${open}</b><small>Open orders</small></div>`;
+}
+
+function renderInventory(){
+  const brands = ["All", ...new Set(state.phones.map(p=>p.brand))];
+  const q = state.query.toLowerCase();
+  const rows = state.phones.filter(p =>
+    (state.brand==="All" || p.brand===state.brand) &&
+    (!q || (p.model+" "+p.brand).toLowerCase().includes(q)));
+
+  let html = `<div class="toolbar">
+    <input id="search" placeholder="Search model or brand" value="${state.query}" aria-label="Search phones">
+    <select id="brandFilter" aria-label="Filter by brand">${brands.map(b=>`<option ${b===state.brand?'selected':''}>${b}</option>`).join("")}</select>
+  </div>`;
+
+  if (!rows.length){
+    html += `<div class="table-wrap"><div class="empty">${state.phones.length ? "No phones match that search." : "No phones yet. Add your first one to start selling."}</div></div>`;
+  } else {
+    html += `<div class="table-wrap"><table>
+      <thead><tr><th>Model</th><th>Condition</th><th>Stock</th><th class="num">Price</th><th></th></tr></thead><tbody>
+      ${rows.map(p=>`<tr>
+        <td><div class="item">${p.image ? `<img src="${p.image}" alt="">` : '<div class="thumb"></div>'}<div><b style="font-weight:500">${p.model}</b><div class="sub">${p.brand} · ${p.storage}</div></div></div></td>
+        <td>${p.condition}</td>
+        <td>${stockPill(p.stock)}</td>
+        <td class="num">${fmt(p.price)}</td>
+        <td style="text-align:right">
+          <button class="btn ghost" data-edit="${p.id}">Edit</button>
+          <button class="btn danger" data-delete="${p.id}">Delete</button>
+        </td></tr>`).join("")}
+      </tbody></table></div>`;
+  }
+  return html;
+}
+
+function renderOrders(){
+  if (!state.orders.length) return `<div class="table-wrap"><div class="empty">No orders yet. New orders will appear here.</div></div>`;
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th class="num">Total</th><th>Status</th></tr></thead><tbody>
+    ${state.orders.map(o=>`<tr>
+      <td>${o.id}</td>
+      <td>${o.customer}<div class="sub">${o.phone}</div></td>
+      <td>${o.items}</td>
+      <td class="num">${fmt(o.total)}</td>
+      <td><select class="status" data-order="${o.id}" aria-label="Status for ${o.id}">
+        ${STATUSES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join("")}
+      </select></td>
+    </tr>`).join("")}
+    </tbody></table></div>`;
+}
+
+function render(){
+  const isInv = state.view === "inventory";
+  document.getElementById("title").textContent = isInv ? "Inventory" : "Orders";
+  const btn = document.getElementById("primaryAction");
+  btn.style.display = isInv ? "" : "none";
+  document.querySelectorAll("#nav button").forEach(b=>
+    b.setAttribute("aria-current", b.dataset.view===state.view ? "page" : "false"));
+  document.getElementById("view").innerHTML = isInv ? renderInventory() : renderOrders();
+  renderStats();
+}
+
+// Events (delegated)
+document.getElementById("nav").addEventListener("click", e=>{
+  const v = e.target.dataset.view; if (!v) return;
+  state.view = v; state.query = ""; state.brand = "All"; render();
+});
+
+document.getElementById("view").addEventListener("input", e=>{
+  if (e.target.id === "search"){
+    state.query = e.target.value;
+    const pos = e.target.selectionStart;
+    render();
+    const s = document.getElementById("search"); s.focus(); s.setSelectionRange(pos,pos);
+  }
+});
+
+document.getElementById("view").addEventListener("change", e=>{
+  if (e.target.id === "brandFilter"){ state.brand = e.target.value; render(); }
+  if (e.target.classList.contains("status")){
+    const o = state.orders.find(x=>x.id===e.target.dataset.order);
+    o.status = e.target.value; renderStats();
+    toast(`${o.id} marked ${o.status.toLowerCase()}`);
+  }
+});
+
+document.getElementById("view").addEventListener("click", e=>{
+  const ed = e.target.dataset.edit, del = e.target.dataset.delete;
+  if (ed) openDialog(Number(ed));
+  if (del){
+    const p = state.phones.find(x=>x.id===Number(del));
+    if (confirm(`Delete ${p.model}? This can't be undone.`)){
+      state.phones = state.phones.filter(x=>x.id!==p.id);
+      render(); toast(`${p.model} deleted`);
+    }
+  }
+});
+
+const dlg = document.getElementById("dlg");
+const form = document.getElementById("phoneForm");
+let pendingImage = null;
+const imgInput = document.getElementById("imgInput");
+
+function openDialog(id){
+  state.editingId = id ?? null;
+  const p = id ? state.phones.find(x=>x.id===id) : null;
+  document.getElementById("dlgTitle").textContent = p ? "Edit phone" : "Add phone";
+  document.getElementById("saveBtn").textContent = p ? "Save changes" : "Add phone";
+  form.reset();
+  pendingImage = p ? (p.image || null) : null;
+  renderPreview();
+  if (p) for (const k of ["model","brand","storage","condition","price","stock"]) form.elements[k].value = p[k];
+  dlg.showModal();
+}
+
+function renderPreview(){
+  document.getElementById("imgPreview").innerHTML = pendingImage
+    ? `<img src="${pendingImage}" alt="Phone photo preview">`
+    : "No photo yet";
+}
+
+// Shrinks the photo to 600px on its longest side so the stored data stays small
+imgInput.addEventListener("change", ()=>{
+  const file = imgInput.files[0];
+  imgInput.value = "";
+  if (!file) return;
+  if (!file.type.startsWith("image/")) { toast("Choose an image file"); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 600 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      pendingImage = c.toDataURL("image/jpeg", 0.85);
+      renderPreview();
+    };
+    img.onerror = () => toast("That photo couldn't be read. Try another file.");
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("imgRemove").addEventListener("click", ()=>{
+  pendingImage = null;
+  renderPreview();
+});
+
+document.getElementById("primaryAction").addEventListener("click", ()=>openDialog());
+
+form.addEventListener("submit", e=>{
+  if (e.submitter && e.submitter.value === "cancel") return;
+  if (!form.reportValidity()) { e.preventDefault(); return; }
+  const data = {
+    model: form.elements.model.value.trim(),
+    brand: form.elements.brand.value,
+    storage: form.elements.storage.value,
+    condition: form.elements.condition.value,
+    price: Number(form.elements.price.value),
+    stock: Number(form.elements.stock.value),
+    image: pendingImage,
+  };
+  if (state.editingId){
+    Object.assign(state.phones.find(x=>x.id===state.editingId), data);
+    toast(`${data.model} updated`);
+  } else {
+    state.phones.push({id: nextId++, ...data});
+    toast(`${data.model} added to inventory`);
+  }
+  render();
+});
+
+// ===== LOGIN =====
+const loginForm = document.getElementById("loginForm");
+const loginErr = document.getElementById("loginErr");
+
+function showLogin(){
+  document.getElementById("appShell").hidden = true;
+  document.getElementById("login").hidden = false;
+  loginForm.reset();
+  loginErr.textContent = "";
+  loginForm.username.focus();
+}
+
+function showApp(){
+  document.getElementById("login").hidden = true;
+  document.getElementById("appShell").hidden = false;
+  render();
+}
+
+loginForm.addEventListener("submit", e => {
+  e.preventDefault();
+  const u = loginForm.username.value.trim();
+  const p = loginForm.password.value;
+  if (u === ADMIN_USERNAME && p === ADMIN_PASSWORD){
+    loginErr.textContent = "";
+    showApp();
+  } else {
+    loginErr.textContent = "Wrong username or password.";
+    loginForm.password.value = "";
+    loginForm.password.focus();
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", showLogin);
+
+showLogin();
+</script>
+</body>
+</html>
